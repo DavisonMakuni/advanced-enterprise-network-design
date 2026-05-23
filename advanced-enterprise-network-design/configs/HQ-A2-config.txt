@@ -1,0 +1,59 @@
+! ============================================================
+! HQ-A2 — GlobalTech HQ Access Switch 2
+! Cisco 2960-24TT | VLAN 30 (Guest)
+! ============================================================
+
+! --- Basic Setup ---
+enable
+configure terminal
+hostname HQ-A2
+
+enable secret class
+
+line console 0
+ password cisco
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+banner motd #Authorised Access Only. Unauthorised access is prohibited.#
+
+! --- VLANs ---
+vlan 10
+ name Administration
+ exit
+vlan 20
+ name Data_Centre
+ exit
+vlan 30
+ name Guest
+ exit
+vlan 99
+ name Native
+ exit
+
+! --- Access Ports: Guest Devices (Fa0/7-10) ---
+interface range FastEthernet0/7 - 10
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+
+! --- Trunk Uplink to HQ-D2 ---
+interface FastEthernet0/24
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ exit
+
+! --- Spanning Tree ---
+spanning-tree mode rapid-pvst
+
+! --- Save ---
+end
+copy running-config startup-config

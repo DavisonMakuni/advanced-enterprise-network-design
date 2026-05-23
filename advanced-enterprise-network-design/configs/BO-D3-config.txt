@@ -1,0 +1,77 @@
+! ============================================================
+! BO-D3 — GlobalTech Branch Office Distribution Switch
+! Cisco 3560-24PS | OSPF Area 1
+! ============================================================
+
+! --- Basic Setup ---
+enable
+configure terminal
+hostname BO-D3
+
+enable secret class
+
+line console 0
+ password cisco
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+banner motd #Authorised Access Only. Unauthorised access is prohibited.#
+
+! --- Enable Layer 3 Routing ---
+ip routing
+
+! --- OSPF Configuration ---
+router ospf 1
+ router-id 5.5.5.5
+ network 172.16.8.0 0.0.0.127 area 1
+ network 172.16.8.128 0.0.0.63 area 1
+ passive-interface default
+ no passive-interface GigabitEthernet0/1
+ exit
+
+! --- VLANs ---
+vlan 40
+ name Sales
+ exit
+vlan 50
+ name Technical
+ exit
+vlan 99
+ name Native
+ exit
+
+! --- SVIs (Inter-VLAN Routing) ---
+interface Vlan40
+ ip address 172.16.8.1 255.255.255.128
+ no shutdown
+ exit
+
+interface Vlan50
+ ip address 172.16.8.129 255.255.255.192
+ no shutdown
+ exit
+
+! --- Trunk to BO-A3 ---
+interface FastEthernet0/23
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,50,99
+ exit
+
+! --- Trunk to BO-A4 ---
+interface FastEthernet0/24
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,50,99
+ exit
+
+! --- Save ---
+end
+copy running-config startup-config

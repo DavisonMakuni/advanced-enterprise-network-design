@@ -1,0 +1,53 @@
+! ============================================================
+! BO-A3 — GlobalTech Branch Office Access Switch 3
+! Cisco 2960-24TT | VLAN 40 (Sales)
+! ============================================================
+
+! --- Basic Setup ---
+enable
+configure terminal
+hostname BO-A3
+
+enable secret class
+
+line console 0
+ password cisco
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+banner motd #Authorised Access Only. Unauthorised access is prohibited.#
+
+! --- VLANs ---
+vlan 40
+ name Sales
+ exit
+vlan 50
+ name Technical
+ exit
+vlan 99
+ name Native
+ exit
+
+! --- Access Ports: Sales PCs (Fa0/1-3) ---
+interface range FastEthernet0/1 - 3
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+
+! --- Trunk Uplink to BO-D3 ---
+interface FastEthernet0/23
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,50,99
+ exit
+
+! --- Save ---
+end
+copy running-config startup-config

@@ -1,0 +1,49 @@
+! ============================================================
+! BO-R2 — GlobalTech Branch Office Core Router
+! Cisco 2911 | OSPF Area 1 | WAN DTE End
+! ============================================================
+
+! --- Basic Setup ---
+enable
+configure terminal
+hostname BO-R2
+
+enable secret class
+
+line console 0
+ password cisco
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+banner motd #Authorised Access Only. Unauthorised access is prohibited.#
+
+! --- Loopback (OSPF Router ID) ---
+interface Loopback0
+ ip address 2.2.2.2 255.255.255.255
+ no shutdown
+ exit
+
+! --- WAN Serial Interface (DTE end — no clock rate) ---
+interface Serial0/0/0
+ ip address 172.16.15.254 255.255.255.252
+ no shutdown
+ exit
+
+! --- OSPF Configuration ---
+router ospf 1
+ router-id 2.2.2.2
+ network 172.16.8.0 0.0.7.255 area 1
+ network 172.16.15.252 0.0.0.3 area 1
+ passive-interface default
+ no passive-interface Serial0/0/0
+ no passive-interface GigabitEthernet0/0
+ exit
+
+! --- Save ---
+end
+copy running-config startup-config

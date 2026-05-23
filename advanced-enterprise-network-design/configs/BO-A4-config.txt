@@ -1,0 +1,53 @@
+! ============================================================
+! BO-A4 — GlobalTech Branch Office Access Switch 4
+! Cisco 2960-24TT | VLAN 50 (Technical)
+! ============================================================
+
+! --- Basic Setup ---
+enable
+configure terminal
+hostname BO-A4
+
+enable secret class
+
+line console 0
+ password cisco
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+banner motd #Authorised Access Only. Unauthorised access is prohibited.#
+
+! --- VLANs ---
+vlan 40
+ name Sales
+ exit
+vlan 50
+ name Technical
+ exit
+vlan 99
+ name Native
+ exit
+
+! --- Access Ports: Technical PCs (Fa0/4-6) ---
+interface range FastEthernet0/4 - 6
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+
+! --- Trunk Uplink to BO-D3 ---
+interface FastEthernet0/24
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 40,50,99
+ exit
+
+! --- Save ---
+end
+copy running-config startup-config

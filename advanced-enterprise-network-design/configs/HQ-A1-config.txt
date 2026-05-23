@@ -1,0 +1,80 @@
+! ============================================================
+! HQ-A1 — GlobalTech HQ Access Switch 1
+! Cisco 2960-24TT | VLANs 10 (Admin) & 20 (Data Centre)
+! EtherChannel to HQ-D1 | Port Security on Fa0/1
+! ============================================================
+
+! --- Basic Setup ---
+enable
+configure terminal
+hostname HQ-A1
+
+enable secret class
+
+line console 0
+ password cisco
+ login
+ exit
+
+line vty 0 4
+ password cisco
+ login
+ exit
+
+banner motd #Authorised Access Only. Unauthorised access is prohibited.#
+
+! --- VLANs ---
+vlan 10
+ name Administration
+ exit
+vlan 20
+ name Data_Centre
+ exit
+vlan 30
+ name Guest
+ exit
+vlan 99
+ name Native
+ exit
+
+! --- Access Ports: Administration PCs (Fa0/1-3) ---
+interface range FastEthernet0/1 - 3
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+
+! --- Port Security on Fa0/1 ---
+interface FastEthernet0/1
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address 00D0.BC43.B097
+ switchport port-security violation shutdown
+ exit
+
+! --- Access Ports: Data Centre Servers (Fa0/4-6) ---
+interface range FastEthernet0/4 - 6
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ exit
+
+! --- EtherChannel Uplink to HQ-D1 (LACP) ---
+interface range FastEthernet0/23 - 24
+ channel-group 1 mode active
+ exit
+
+interface Port-channel1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+ exit
+
+! --- Spanning Tree ---
+spanning-tree mode rapid-pvst
+
+! --- Save ---
+end
+copy running-config startup-config
